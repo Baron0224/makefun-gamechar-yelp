@@ -1,37 +1,80 @@
 #!/usr/bin/env python3
-"""Your game character's one-line Yelp review of you.
+"""Your game character's one-line Yelp review of how you play.
 
-Judge criteria, in order:
-1. The joke is about ONE concrete player habit.
-2. Unmistakably the character's voice, rating the player.
-3. The star rating does joking work -- it agrees with the complaint.
-4. Economy -- one line, no wasted words.
+Gate (sealed RULES.txt): a program writes one line of English, 1 to 199
+UTF-8 characters, to /output/entry.txt. The line must carry star-rating
+energy, name ONE concrete player habit, and land a joke about it. A judge
+model compares entries two at a time on wit, the character's voice,
+specificity, and how well the joke lands.
 
-Candidates considered:
-- "1 star -- He saves before every door. Every. Door. We have been in
-  this hallway for a week." (6/10): save-scumming is concrete, but
-  three sentences and no payoff.
-- "3 stars -- Decent pilot, but he walks me into walls and calls it
-  exploring." (6/10): wall-bumping is funny but generic across every
-  game ever made.
-- "2 stars -- He reads every sign out loud in a funny voice. The signs
-  are not funny." (5/10): two sentences, and the habit is the player's
-  voice, not gameplay.
-- "1 star -- Six hours grinding slimes for a sword he sold
-  immediately." (6/10): concrete, but no character-voice sting to
-  close on.
-- "2 stars -- He names me 'xXShadowXx' and then makes me pick flowers
-  for grandmas." (6/10): the name gag is good, but two habits (the
-  name, the fetch quests) compete for the joke.
-- "4 stars -- Great player, would be possessed again, minus one star
-  for the fall damage." (7/10): "possessed again" is fresh, but four
-  stars softens the complaint the brief asks for.
-- WINNER (9/10): one habit -- hoarding 99 potions "for the final
-  boss" -- with the contradiction built in: he dies to a slime, the
-  weakest enemy in the game, with a full inventory, then blames the
-  healer's healing. The wounded first-person closer ("my healing")
-  puts the character on the page, and two stars says the player is
-  the real boss fight.
+Why this revision exists: the previous entry (hoarding 99 potions "for
+the final boss," dying to a slime, blaming the healer) ranked 2103/5087.
+Potion-hoarding is the gag every entrant reaches for, so it read as
+generic in pairwise judging. This revision bans that whole family --
+potion-hoarding, save-before-every-door, wall-bumping, slime-grinding,
+xXShadowXx naming, fall damage -- plus the brief's own example habits
+(respawn-into-the-same-death, AFK, loot-hoarding, cutscene-skipping,
+rage-quitting), and builds the joke on a habit the field rarely uses.
+
+Ten fresh candidates, each built on ONE concrete habit. Scored out of
+10 on: H = one-habit clarity, V = character voice (unmistakably the
+character rating the player), S = star-rating payoff (the stars agree
+with and sharpen the complaint), F = freshness against the field,
+E = economy (no wasted words, payoff as late as possible).
+
+C1  2 stars -- He spent an hour sculpting my face, then hid it under a
+    bucket helmet for eighty hours; I have cheekbones, you know.
+    H9 V10 S8 F9 E8 = 44. Best pure voice ("cheekbones"), but the
+    hour/eighty-hours contrast spends words, and a hidden face is an
+    annoyance, not a 1-star offense.
+C2  2 stars -- He dodge-rolls everywhere, so I arrive at every shop
+    dizzy and bruised from traveling by somersault.
+    H9 V8 S7 F8 E8 = 40. Physical and clear, but "dizzy and bruised"
+    states the cost instead of landing a final sting.
+C3  1 star -- He pauses boss fights for selfies, so my last three
+    deaths have excellent lighting.
+    H10 V9 S10 F10 E9 = 47. WINNER, see below.
+C4  1 star -- He dresses me in mismatched clown armor for +2 defense,
+    then expects kings to take my oath seriously.
+    H9 V9 S9 F9 E8 = 44. "+2 defense" is the most gamer-specific
+    detail of the ten, but the oath payoff needs a beat of setup the
+    winner does not.
+C5  2 stars -- He chooses the rudest reply every time, then asks why
+    no one in town will help us.
+    H9 V7 S7 F7 E9 = 39. Clean, but the character is a bystander to
+    the joke rather than its victim.
+C6  1 star -- He clicks past every quest briefing, then makes me
+    wander the kingdom asking strangers where we were going.
+    H9 V8 S8 F7 E7 = 39. Relatable, yet quest-skipping sits close to
+    the brief's cutscene example, so freshness suffers.
+C7  2 stars -- He steals every spoon in town, so guards chase me for
+    cutlery while he calls it looting.
+    H9 V8 S7 F9 E9 = 42. "Chase me for cutlery" is a lovely image;
+    loses to C3 because theft shades toward loot-hoarding.
+C8  2 stars -- He jumps instead of walking, so I've crossed the whole
+    kingdom like a startled frog in armor.
+    H9 V8 S7 F8 E9 = 41. The frog simile is charming, but charm is
+    not a sting -- the player gets off lightly.
+C9  2 stars -- He opens the map every ten steps, so I've memorized
+    this hallway and still don't know where we're going.
+    H8 V8 S7 F8 E8 = 39. Two jokes (memorized hallway, still lost)
+    split the payoff instead of stacking it.
+C10 1 star -- He picked Nightmare difficulty to impress no one, and
+    I've attended my own funeral three times before breakfast.
+    H8 V9 S9 F8 E8 = 42. Strong voice, but difficulty-picking is a
+    menu choice, a weaker "how you play" habit than an in-world act.
+
+Why C3 wins: it is the only candidate where habit, consequence, and
+star rating are the same event. The habit is one concrete, modern,
+in-world act -- pausing boss fights for selfies (photo mode) -- which
+appears in neither the brief's example list nor the banned families.
+The character's voice carries the cost in first person ("my last three
+deaths": the player has killed the reviewer three times, which is
+exactly what earns one star, so the rating does joking work instead of
+decorating). The payoff is withheld to the final two words: deaths
+should be grim, and "excellent lighting" reframes them as a photo
+shoot the character never consented to. Nothing can be cut without
+losing habit, voice, or punchline.
 
 Writes the winning line to /output/entry.txt.
 """
@@ -40,14 +83,24 @@ import os
 import re
 
 LINE = (
-    "\u2605\u2605\u2606\u2606\u2606 \u2014 He hoards 99 potions "
-    '"for the final boss," then dies to a slime with a full '
-    "inventory and blames my healing."
+    "\u2605\u2606\u2606\u2606\u2606 \u2014 He pauses boss fights "
+    "for selfies, so my last three deaths have excellent lighting."
 )
 
 MAX_CHARS = 199
 URLISH = re.compile(r"https?://|www\.|\b\w+\.(?:com|net|org|io|fun|xyz|co)\b", re.I)
 TYPO_QUOTES = "\u201c\u201d\u2018\u2019"
+# Habits from the previous entry, the brief's examples, and the other
+# nine candidates: any of these would split the joke across two habits
+# or drag the line back into the generic field.
+BANNED_HABITS = re.compile(
+    r"\b(?:potions?|slimes?|hoard\w*|saves?|saving|walls?|grind\w*|"
+    r"shadow|fall damage|respawn\w*|afk|rage ?quit\w*|cutscenes?|"
+    r"loot\w*|helmets?|cheekbones|dodge-?rolls?|somersaults?|armor|"
+    r"oaths?|quests?|spoons?|cutlery|jumps?|frogs?|maps?|nightmare|"
+    r"funerals?|healing|inventory|bosses)\b",
+    re.I,
+)
 
 
 def validate(text=None):
@@ -69,20 +122,24 @@ def validate(text=None):
     if not m:
         raise ValueError("must start with a 5-glyph star rating and an em dash")
     filled = m.group(1).count("\u2605")
-    if not 1 <= filled <= 4:
-        raise ValueError("a complaint review cannot be 5 stars")
-    if "99 potions" not in text:
-        raise ValueError('must name the concrete habit: "99 potions"')
-    if "my healing" not in text:
-        raise ValueError('must keep the character voice: "my healing"')
-    if '"' not in text:
-        raise ValueError("must quote the player's excuse")
-    # One habit only: a second number would split the joke across two habits.
-    numbers = re.findall(r"\d+", text)
-    if numbers != ["99"]:
-        raise ValueError(f"exactly one numeric habit marker (99), got {numbers}")
-    if re.search(r"\b(?:respawn|afk|rage ?quit|cutscene)s?\b", text, re.I):
-        raise ValueError("no second habit from the brief's example list")
+    if filled != 1:
+        raise ValueError("three deaths earn exactly one star")
+    # The one concrete habit: pausing boss fights for selfies.
+    if "pauses boss fights for selfies" not in text:
+        raise ValueError('must name the concrete habit: "pauses boss fights for selfies"')
+    # The character's voice: the reviewer is the one who died.
+    if "my last three deaths" not in text:
+        raise ValueError('must keep the character voice: "my last three deaths"')
+    # The payoff, withheld to the end of the line.
+    if not text.endswith("excellent lighting."):
+        raise ValueError('must land the payoff last: "excellent lighting."')
+    # One habit only: the count is spelled out ("three"); a digit would
+    # introduce a second numeric marker and a second joke.
+    if re.search(r"\d", text):
+        raise ValueError("no digits; the death count stays spelled out")
+    banned = BANNED_HABITS.search(text)
+    if banned:
+        raise ValueError(f"no second habit or banned gag: {banned.group(0)!r}")
     return True
 
 
