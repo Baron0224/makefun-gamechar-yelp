@@ -77,6 +77,17 @@ shoot the character never consented to. Nothing can be cut without
 losing habit, voice, or punchline.
 
 Writes the winning line to /output/entry.txt.
+
+Validator mutation classes (each must be rejected, not merely scored
+down): (1) photo-mode synonym smuggling -- adding or swapping in
+"photo mode", "screenshot", "camera", "pose", or "filter" language
+would smuggle a second photography habit alongside (or in place of)
+the one named selfie habit, splitting the joke across two habits;
+the selfie wording itself stays allowed because it IS the habit.
+(2) Mis-ordered star header -- a header with one filled star in any
+position other than first (e.g. an empty star first) keeps the count
+at one but breaks the one-star reading order, so the header must be
+exactly one filled star followed by four empty stars.
 """
 
 import os
@@ -92,13 +103,18 @@ URLISH = re.compile(r"https?://|www\.|\b\w+\.(?:com|net|org|io|fun|xyz|co)\b", r
 TYPO_QUOTES = "\u201c\u201d\u2018\u2019"
 # Habits from the previous entry, the brief's examples, and the other
 # nine candidates: any of these would split the joke across two habits
-# or drag the line back into the generic field.
+# or drag the line back into the generic field. Photo-mode synonyms
+# (photo mode, screenshot, camera, pose, filter) are banned for the
+# same reason: "selfies" names the ONE habit, so any of that wording
+# would smuggle in a second photography habit. "selfie(s)" itself is
+# deliberately not banned -- it is the habit the joke is built on.
 BANNED_HABITS = re.compile(
     r"\b(?:potions?|slimes?|hoard\w*|saves?|saving|walls?|grind\w*|"
     r"shadow|fall damage|respawn\w*|afk|rage ?quit\w*|cutscenes?|"
     r"loot\w*|helmets?|cheekbones|dodge-?rolls?|somersaults?|armor|"
     r"oaths?|quests?|spoons?|cutlery|jumps?|frogs?|maps?|nightmare|"
-    r"funerals?|healing|inventory|bosses)\b",
+    r"funerals?|healing|inventory|bosses|photo[ -]mode|screenshots?|"
+    r"cameras?|poses?|posing|posed|filters?|filtering|filtered)\b",
     re.I,
 )
 
@@ -121,9 +137,15 @@ def validate(text=None):
     m = re.match(r"^([\u2605\u2606]{5})\s\u2014\s", text)
     if not m:
         raise ValueError("must start with a 5-glyph star rating and an em dash")
-    filled = m.group(1).count("\u2605")
-    if filled != 1:
-        raise ValueError("three deaths earn exactly one star")
+    # Order matters, not just the count: the one filled star must come
+    # first, followed by four empty stars. A mis-ordered header (e.g.
+    # an empty star first) also counts one filled star but reads as a
+    # different rating, so compare the exact sequence.
+    if m.group(1) != "\u2605\u2606\u2606\u2606\u2606":
+        raise ValueError(
+            "three deaths earn exactly one star, first: "
+            "one filled star followed by four empty stars"
+        )
     # The one concrete habit: pausing boss fights for selfies.
     if "pauses boss fights for selfies" not in text:
         raise ValueError('must name the concrete habit: "pauses boss fights for selfies"')
